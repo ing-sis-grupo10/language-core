@@ -6,4 +6,9 @@
     <Match>
         <Bug pattern="EI_EXPOSE_REP2"/>
     </Match>
+    <!-- La excepción lleva los errores del código hasta el manejador de errores: nunca se serializa. -->
+    <Match>
+        <Class name="ar.edu.austral.grupo10.language.web.InvalidCodeException"/>
+        <Bug pattern="SE_TRANSIENT_FIELD_NOT_RESTORED"/>
+    </Match>
 </FindBugsFilter>
