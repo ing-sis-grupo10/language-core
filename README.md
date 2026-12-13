@@ -149,9 +149,7 @@ en `/info`):
 - **minor** (1.x.0): agregados compatibles (por ejemplo, un campo opcional nuevo).
 - **major** (x.0.0): cambios incompatibles del contrato; también sube `contractVersion`.
 
-Para publicar, desde `main` actualizado y con `gpr.user` / `gpr.key` (token con `write:packages`) en
-`~/.gradle/gradle.properties`:
+Para publicar:
 
-1. Cambiar `version` en `buildSrc/src/main/groovy/language.java-library-conventions.gradle` y mergear.
-2. `./gradlew publish`
-3. `git tag vX.Y.Z` y `git push origin vX.Y.Z`
+1. Cambiar `version` en `buildSrc/src/main/groovy/language.java-library-conventions.gradle` y mergear a `main`.
+2. Crear un release en GitHub con el tag `vX.Y.Z` sobre `main`. El workflow `publish.yml` corre los chequeos y publica `language-core` y `language-tck`.
