@@ -1,3 +1,17 @@
 plugins {
     id 'language.java-library-conventions'
 }
+
+def springBootVersion = '4.1.1'
+
+dependencies {
+    // Spring lo pone el servicio de lenguaje, que es una aplicación Spring Boot: language-core solo
+    // compila contra él y no impone versiones. Es lo que recomienda Spring para las librerías con
+    // auto-configuración (dependencias opcionales).
+    compileOnly platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    compileOnly 'org.springframework.boot:spring-boot-starter-webmvc'
+
+    testImplementation platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+}
