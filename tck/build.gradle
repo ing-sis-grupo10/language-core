@@ -1,3 +1,21 @@
 plugins {
     id 'language.java-library-conventions'
 }
+
+def springBootVersion = '4.1.1'
+
+dependencies {
+    // El TCK prueba el contrato que implementa language-core: quien usa el TCK usa language-core.
+    api project(':core')
+
+    // Spring, MockMvc, JUnit y JsonPath los pone el servicio de lenguaje en sus tests
+    // (spring-boot-starter-webmvc-test), igual que en core: el TCK no impone versiones.
+    compileOnly platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    compileOnly 'org.springframework.boot:spring-boot-starter-webmvc'
+    compileOnly 'org.springframework.boot:spring-boot-starter-webmvc-test'
+
+    testImplementation platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation testFixtures(project(':core'))
+}
