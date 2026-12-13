@@ -1,0 +1,6 @@
+rootProject.name = 'language-core'
+
+// core: contrato, controller y validación (lo usa cada servicio de lenguaje en producción).
+// tck: tests de contrato (cada servicio de lenguaje lo usa solo en sus tests).
+include 'core'
+include 'tck'

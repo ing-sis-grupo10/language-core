@@ -1,0 +1,9 @@
+<FindBugsFilter>
+    <!-- Los DTOs y tipos del contrato son records con listas: exponerlas es parte del diseño. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>

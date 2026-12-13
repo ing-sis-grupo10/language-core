@@ -1,0 +1,11 @@
+// La configuración común a los subproyectos vive en los convention plugins de buildSrc
+// (language.java-common-conventions y language.java-library-conventions), no acá.
+
+// El hook es del repo, no de cada módulo: se registra una sola vez acá.
+tasks.register('installGitHooks', Copy) {
+    from("$rootDir/hooks/pre-commit")
+    into("$rootDir/.git/hooks")
+    filePermissions {
+        unix('rwxr-xr-x')
+    }
+}
