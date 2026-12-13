@@ -1,0 +1,1 @@
+{"method":"POST","path":"/format","body":{"content":"x ","version":"1.1","rules":[{"name":"indent","enabled":true,"value":4},{"name":"trim","enabled":true,"value":false}]}}
