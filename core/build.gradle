@@ -11,6 +11,8 @@ dependencies {
     // auto-configuración (dependencias opcionales).
     compileOnly platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
     compileOnly 'org.springframework.boot:spring-boot-starter-webmvc'
+    // Solo lo necesitan los servicios que procesan trabajos de la cola.
+    compileOnly 'org.springframework.boot:spring-boot-starter-data-redis'
 
     // Test fixtures: un lenguaje de mentira (FakeEngine) y una app mínima que lo usa. Los usan los
     // tests de core y los del TCK.
@@ -20,6 +22,9 @@ dependencies {
     testImplementation platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
 }
 
 // Los test fixtures son solo para los tests de este repo: no se publican junto con language-core.

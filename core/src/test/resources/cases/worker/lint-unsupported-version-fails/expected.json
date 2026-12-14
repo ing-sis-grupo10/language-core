@@ -1,0 +1,11 @@
+{
+  "stream": "lint-results",
+  "message": {
+    "language": "fake",
+    "snippetId": "s1",
+    "revision": 4,
+    "status": "FAILED",
+    "violations": [],
+    "error": "La versión 9.9 no está soportada. Versiones: [1.0, 1.1]"
+  }
+}

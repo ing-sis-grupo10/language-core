@@ -8,7 +8,12 @@
     </Match>
     <!-- La excepción lleva los errores del código hasta el manejador de errores: nunca se serializa. -->
     <Match>
-        <Class name="ar.edu.austral.grupo10.language.web.InvalidCodeException"/>
+        <Class name="ar.edu.austral.grupo10.language.service.InvalidCodeException"/>
         <Bug pattern="SE_TRANSIENT_FIELD_NOT_RESTORED"/>
+    </Match>
+    <!-- doPrivileged es del SecurityManager, que Java ya no usa. -->
+    <Match>
+        <Class name="ar.edu.austral.grupo10.language.worker.WorkerAutoConfigurationTest"/>
+        <Bug pattern="DP_CREATE_CLASSLOADER_INSIDE_DO_PRIVILEGED"/>
     </Match>
 </FindBugsFilter>

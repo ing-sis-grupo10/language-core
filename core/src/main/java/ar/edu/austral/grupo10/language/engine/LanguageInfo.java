@@ -11,12 +11,15 @@ import java.util.Objects;
  * @param defaultVersion versión que se usa cuando un pedido de catálogo no indica ninguna
  * @param implementationVersion versión del motor del lenguaje; cuando cambia, se re-validan los
  *     snippets (#17)
+ * @param extension extensión de los archivos del lenguaje, sin punto (por ejemplo "ps"); {@code
+ *     null} si el servicio no la indica
  */
 public record LanguageInfo(
         String language,
         List<String> versions,
         String defaultVersion,
-        String implementationVersion) {
+        String implementationVersion,
+        String extension) {
 
     public LanguageInfo {
         Objects.requireNonNull(language, "language");
@@ -30,6 +33,19 @@ public record LanguageInfo(
             throw new IllegalArgumentException(
                     "La versión por defecto " + defaultVersion + " no está en " + versions);
         }
+        if (extension != null && !extension.matches("[A-Za-z0-9]+")) {
+            throw new IllegalArgumentException(
+                    "La extensión va sin punto y solo con letras y números: " + extension);
+        }
+    }
+
+    /** Sin extensión: existe para los servicios escritos contra language-core 1.0. */
+    public LanguageInfo(
+            String language,
+            List<String> versions,
+            String defaultVersion,
+            String implementationVersion) {
+        this(language, versions, defaultVersion, implementationVersion, null);
     }
 
     public boolean supports(String version) {

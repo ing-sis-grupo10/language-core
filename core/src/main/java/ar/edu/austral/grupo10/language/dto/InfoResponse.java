@@ -9,7 +9,8 @@ public record InfoResponse(
         List<String> versions,
         String defaultVersion,
         String implementationVersion,
-        String contractVersion) {
+        String contractVersion,
+        String extension) {
 
     /** Versión del contrato de docs/contracts.md que implementa esta librería. */
     public static final String CONTRACT_VERSION = "1";
@@ -20,6 +21,7 @@ public record InfoResponse(
                 info.versions(),
                 info.defaultVersion(),
                 info.implementationVersion(),
-                CONTRACT_VERSION);
+                CONTRACT_VERSION,
+                info.extension());
     }
 }

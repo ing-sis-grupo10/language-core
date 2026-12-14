@@ -1,4 +1,4 @@
-package ar.edu.austral.grupo10.language.web;
+package ar.edu.austral.grupo10.language.service;
 
 import ar.edu.austral.grupo10.language.engine.Problem;
 import java.util.List;

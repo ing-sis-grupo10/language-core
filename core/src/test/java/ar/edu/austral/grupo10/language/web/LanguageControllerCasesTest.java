@@ -28,7 +28,9 @@ import tools.jackson.databind.json.JsonMapper;
 // src/test/resources/cases/http/<caso>/ con input.json (el pedido) y expected.json (status y, si
 // importa, el body). Para agregar un caso alcanza con crear la carpeta.
 // Del body solo se comparan los campos que están en expected.json.
-@SpringBootTest(classes = TestApplication.class, properties = "language.execution-timeout=300ms")
+@SpringBootTest(
+        classes = TestApplication.class,
+        properties = {"language.execution-timeout=300ms", "language.worker.enabled=false"})
 @AutoConfigureMockMvc
 class LanguageControllerCasesTest {
 

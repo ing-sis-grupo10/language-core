@@ -1,4 +1,4 @@
-package ar.edu.austral.grupo10.language.web;
+package ar.edu.austral.grupo10.language.service;
 
 import java.time.Duration;
 import java.util.concurrent.ExecutionException;
