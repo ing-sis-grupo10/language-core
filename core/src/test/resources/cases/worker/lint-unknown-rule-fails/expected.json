@@ -1,0 +1,11 @@
+{
+  "stream": "lint-results",
+  "message": {
+    "language": "fake",
+    "snippetId": "s1",
+    "revision": 4,
+    "status": "FAILED",
+    "violations": [],
+    "error": "La regla nope no existe"
+  }
+}

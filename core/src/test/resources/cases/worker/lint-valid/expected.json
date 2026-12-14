@@ -1,0 +1,11 @@
+{
+  "stream": "lint-results",
+  "message": {
+    "language": "fake",
+    "snippetId": "s1",
+    "revision": 4,
+    "status": "VALID",
+    "violations": [],
+    "error": null
+  }
+}

@@ -1,6 +1,7 @@
 package ar.edu.austral.grupo10.language.engine;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,5 +29,17 @@ class LanguageInfoTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new LanguageInfo("lang", List.of(), "1.0", "3.1.0"));
+    }
+
+    @Test
+    void extensionIsOptional() {
+        assertNull(new LanguageInfo("lang", List.of("1.0"), "1.0", "3.1.0").extension());
+    }
+
+    @Test
+    void extensionHasNoDot() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new LanguageInfo("lang", List.of("1.0"), "1.0", "3.1.0", ".ps"));
     }
 }

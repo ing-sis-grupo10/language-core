@@ -24,7 +24,7 @@ public class FakeEngine implements LanguageEngine {
 
     @Override
     public LanguageInfo info() {
-        return new LanguageInfo("fake", List.of("1.0", "1.1"), "1.1", "0.1.0");
+        return new LanguageInfo("fake", List.of("1.0", "1.1"), "1.1", "0.1.0", "fake");
     }
 
     @Override

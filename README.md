@@ -35,10 +35,10 @@ repositories {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-    implementation 'ar.edu.austral.grupo10.language:language-core:1.0.0'
+    implementation 'ar.edu.austral.grupo10.language:language-core:1.1.0'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-    testImplementation 'ar.edu.austral.grupo10.language:language-tck:1.0.0'
+    testImplementation 'ar.edu.austral.grupo10.language:language-tck:1.1.0'
 }
 ```
 
@@ -88,7 +88,38 @@ class MyLanguageContractTest extends LanguageContractTest {
 ```yaml
 language:
   execution-timeout: 5s   # tiempo máximo de /execute y /test
+  worker:
+    enabled: true         # false apaga los workers
+    retry-after: 30s      # cuándo se retoma un pedido que nadie confirmó (más del doble de execution-timeout)
 ```
+
+## Trabajos por cola (Redis Streams)
+
+El lint y el formato masivos (#12, #15) y los tests automáticos (#16) llegan por Redis en vez de por HTTP.
+Para activarlos, el servicio agrega `spring-boot-starter-data-redis` y configura `spring.data.redis.host`.
+Sin esa dependencia, el servicio solo responde por HTTP.
+
+| Lee de | Publica en |
+|---|---|
+| `lint-requests.<lenguaje>` | `lint-results` |
+| `format-requests.<lenguaje>` | `format-results` |
+| `test-requests.<lenguaje>` | `test-results` |
+| | `language-versions`, al arrancar (#17) |
+
+Cada mensaje tiene un solo campo, `payload`, con el JSON del contrato.
+
+- **Cada pedido lo hace un solo worker.** Todas las réplicas leen con el mismo *consumer group*, así que para
+  ir más rápido alcanza con sumar réplicas.
+- **Se confirma al terminar.** El orden es procesar, publicar el resultado y recién ahí confirmar (`ACK`) y
+  borrar el pedido. Si el worker se cae antes, el pedido queda pendiente y otro lo retoma pasado
+  `retry-after`. Un resultado puede llegar repetido, nunca perderse.
+- **Un pedido que siempre falla no frena al resto.** Después de 3 intentos se publica como fallido. Si el
+  error es del pedido (una regla que no existe, por ejemplo) se informa enseguida, sin reintentar.
+- **Ningún trabajo puede durar más que la mitad de `retry-after`**, para que nadie retome un pedido que otro
+  todavía está procesando.
+- **Si Redis no está**, el servicio sigue respondiendo por HTTP y los workers reintentan hasta que vuelva.
+
+Para agregar una operación se implementa `JobHandler` y se declara como bean.
 
 ## Qué hace language-core y qué hace el engine
 
@@ -108,7 +139,9 @@ no guardar estado entre pedidos. El TCK lo verifica.
 | `engine` | `LanguageEngine` y los tipos que usa (`LanguageInfo`, `Problem`, `RuleDefinition`, `Rules`, `ExecutionResult`, `TestResult`). Java puro, sin Spring |
 | `dto` | Los JSON de pedidos y respuestas del contrato |
 | `rules` | `RuleResolver`: valida y completa las reglas contra el catálogo |
-| `web` | Controller, manejo de errores, límite de ejecución y auto-configuración |
+| `service` | `LanguageService`: las operaciones del contrato con sus validaciones y el límite de ejecución. Lo usan `web` y `worker` |
+| `web` | Controller, manejo de errores y auto-configuración |
+| `worker` | Consumo de la cola: `JobHandler` por operación, `JobConsumer` (reintentos y confirmación) y `JobQueue` (comandos de Redis) |
 
 ## Limitaciones
 
@@ -125,6 +158,9 @@ no guardar estado entre pedidos. El TCK lo verifica.
 ./gradlew build     # compila, corre los chequeos e instala el hook de pre-commit
 ./gradlew check     # tests + Spotless + Checkstyle + SpotBugs + cobertura (mínimo 80%)
 ```
+
+Los tests de los workers levantan un Redis con Testcontainers: necesitan Docker andando. Sin Docker se saltean
+y la cobertura no llega al mínimo.
 
 | Módulo | Contenido |
 |---|---|

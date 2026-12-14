@@ -3,6 +3,8 @@ package ar.edu.austral.grupo10.language.web;
 import ar.edu.austral.grupo10.language.dto.ErrorsResponse;
 import ar.edu.austral.grupo10.language.dto.MessageResponse;
 import ar.edu.austral.grupo10.language.rules.InvalidRulesException;
+import ar.edu.austral.grupo10.language.service.InvalidCodeException;
+import ar.edu.austral.grupo10.language.service.InvalidRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -20,7 +22,7 @@ public class LanguageExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(LanguageExceptionHandler.class);
 
-    @ExceptionHandler({BadRequestException.class, InvalidRulesException.class})
+    @ExceptionHandler({InvalidRequestException.class, InvalidRulesException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public MessageResponse badRequest(RuntimeException e) {
         return new MessageResponse(e.getMessage());

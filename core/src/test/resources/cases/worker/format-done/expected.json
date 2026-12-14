@@ -1,0 +1,11 @@
+{
+  "stream": "format-results",
+  "message": {
+    "language": "fake",
+    "snippetId": "s1",
+    "revision": 4,
+    "status": "DONE",
+    "content": "    x",
+    "error": null
+  }
+}

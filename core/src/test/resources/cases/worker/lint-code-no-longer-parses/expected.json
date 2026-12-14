@@ -1,0 +1,18 @@
+{
+  "stream": "lint-results",
+  "message": {
+    "language": "fake",
+    "snippetId": "s1",
+    "revision": 4,
+    "status": "INVALID",
+    "violations": [
+      {
+        "rule": null,
+        "message": "Símbolo inesperado '!'",
+        "line": 1,
+        "column": 3
+      }
+    ],
+    "error": null
+  }
+}

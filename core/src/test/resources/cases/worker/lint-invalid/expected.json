@@ -1,0 +1,18 @@
+{
+  "stream": "lint-results",
+  "message": {
+    "language": "fake",
+    "snippetId": "s1",
+    "revision": 4,
+    "status": "INVALID",
+    "violations": [
+      {
+        "rule": "no_print",
+        "message": "No se permite print",
+        "line": 1,
+        "column": 3
+      }
+    ],
+    "error": null
+  }
+}

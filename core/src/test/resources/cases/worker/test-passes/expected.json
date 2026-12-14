@@ -1,0 +1,15 @@
+{
+  "stream": "test-results",
+  "message": {
+    "language": "fake",
+    "snippetId": "s1",
+    "revision": 4,
+    "testId": "t1",
+    "passed": true,
+    "outputs": [
+      "out:x",
+      "a"
+    ],
+    "error": null
+  }
+}

@@ -1,6 +1,8 @@
 package ar.edu.austral.grupo10.language.web;
 
 import ar.edu.austral.grupo10.language.engine.LanguageEngine;
+import ar.edu.austral.grupo10.language.service.ExecutionLimiter;
+import ar.edu.austral.grupo10.language.service.LanguageService;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -21,9 +23,14 @@ public class LanguageAutoConfiguration {
     }
 
     @Bean
-    public LanguageController languageController(
+    public LanguageService languageService(
             LanguageEngine engine, ExecutionLimiter languageExecutionLimiter) {
-        return new LanguageController(engine, languageExecutionLimiter);
+        return new LanguageService(engine, languageExecutionLimiter);
+    }
+
+    @Bean
+    public LanguageController languageController(LanguageService languageService) {
+        return new LanguageController(languageService);
     }
 
     @Bean
