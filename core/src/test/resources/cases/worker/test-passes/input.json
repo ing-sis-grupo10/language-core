@@ -4,13 +4,13 @@
     "snippetId": "s1",
     "revision": 4,
     "testId": "t1",
-    "content": "x",
+    "content": "ask",
     "version": "1.1",
     "inputs": [
       "a"
     ],
     "expectedOutputs": [
-      "out:x",
+      "out:ask",
       "a"
     ]
   }

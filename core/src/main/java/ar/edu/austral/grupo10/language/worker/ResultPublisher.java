@@ -1,6 +1,9 @@
 package ar.edu.austral.grupo10.language.worker;
 
+import ar.edu.austral.grupo10.language.web.RequestIdFilter;
+import java.util.HashMap;
 import java.util.Map;
+import org.slf4j.MDC;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -16,7 +19,12 @@ class ResultPublisher {
     }
 
     void publish(String stream, Object message) {
-        redis.opsForStream()
-                .add(stream, Map.of(JobQueue.PAYLOAD, json.writeValueAsString(message)));
+        Map<String, String> fields = new HashMap<>();
+        fields.put(JobQueue.PAYLOAD, json.writeValueAsString(message));
+        String requestId = MDC.get(RequestIdFilter.MDC_KEY);
+        if (requestId != null) {
+            fields.put(JobQueue.REQUEST_ID, requestId);
+        }
+        redis.opsForStream().add(stream, fields);
     }
 }

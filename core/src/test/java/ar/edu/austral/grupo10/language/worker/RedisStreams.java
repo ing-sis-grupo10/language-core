@@ -29,6 +29,15 @@ class RedisStreams {
         streams.add(stream, Map.of("payload", message));
     }
 
+    void publish(String stream, String message, String requestId) {
+        streams.add(stream, Map.of("payload", message, "requestId", requestId));
+    }
+
+    /** El identificador que trae el primer mensaje del stream. */
+    String requestId(String stream) {
+        return streams.range(stream, Range.unbounded()).getFirst().getValue().get("requestId");
+    }
+
     /** Los primeros {@code count} mensajes del stream, esperando a que aparezcan. */
     List<String> await(String stream, int count) throws InterruptedException {
         long end = System.nanoTime() + LIMIT.toNanos();

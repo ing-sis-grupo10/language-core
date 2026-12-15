@@ -1,2 +1,3 @@
 ar.edu.austral.grupo10.language.web.LanguageAutoConfiguration
 ar.edu.austral.grupo10.language.worker.WorkerAutoConfiguration
+ar.edu.austral.grupo10.language.live.LiveAutoConfiguration

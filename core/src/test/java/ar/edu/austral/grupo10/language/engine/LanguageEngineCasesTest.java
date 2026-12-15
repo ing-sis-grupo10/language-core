@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -46,7 +47,12 @@ class LanguageEngineCasesTest {
 
         TestResult result =
                 engineThatReturns(execution)
-                        .test("", "1", List.of(), strings(input.get("expectedOutputs")));
+                        .test(
+                                "",
+                                "1",
+                                List.of(),
+                                strings(input.get("expectedOutputs")),
+                                output -> {});
 
         assertEquals(expected, JSON.valueToTree(result));
     }
@@ -90,8 +96,9 @@ class LanguageEngineCasesTest {
             }
 
             @Override
-            public ExecutionResult execute(String content, String version, List<String> inputs) {
-                return result;
+            public Optional<String> run(String content, String version, Console console) {
+                result.outputs().forEach(console::print);
+                return Optional.ofNullable(result.error());
             }
         };
     }

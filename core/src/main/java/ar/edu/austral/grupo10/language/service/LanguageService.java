@@ -1,5 +1,6 @@
 package ar.edu.austral.grupo10.language.service;
 
+import ar.edu.austral.grupo10.language.engine.Console;
 import ar.edu.austral.grupo10.language.engine.ExecutionResult;
 import ar.edu.austral.grupo10.language.engine.LanguageEngine;
 import ar.edu.austral.grupo10.language.engine.LanguageInfo;
@@ -10,6 +11,8 @@ import ar.edu.austral.grupo10.language.engine.Rules;
 import ar.edu.austral.grupo10.language.engine.TestResult;
 import ar.edu.austral.grupo10.language.rules.RuleResolver;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Las operaciones del contrato. La usan el controller (HTTP) y los workers (cola), así un pedido se
@@ -76,8 +79,28 @@ public class LanguageService {
             String content, String version, List<String> inputs, List<String> expectedOutputs) {
         requireValidCode(content, version);
         return limiter.run(
-                () -> engine.test(content, version, inputs, expectedOutputs),
+                () -> engine.test(content, version, inputs, expectedOutputs, output -> {}),
                 () -> new TestResult(false, List.of(), TIMEOUT_MESSAGE));
+    }
+
+    /**
+     * Ejecuta el código mostrando las salidas y pidiendo los inputs en el momento. Devuelve el
+     * error de ejecución, si hubo. El límite de tiempo lo pone quien llama.
+     */
+    public Optional<String> run(String content, String version, Console console) {
+        requireValidCode(content, version);
+        return engine.run(content, version, console);
+    }
+
+    /** Igual que {@link #test}, pero avisa cada salida en el momento. Sin límite de tiempo. */
+    public TestResult runTest(
+            String content,
+            String version,
+            List<String> inputs,
+            List<String> expectedOutputs,
+            Consumer<String> onOutput) {
+        requireValidCode(content, version);
+        return engine.test(content, version, inputs, expectedOutputs, onOutput);
     }
 
     private String supportedOrDefault(String version) {

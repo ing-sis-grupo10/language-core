@@ -17,7 +17,7 @@ class FakeLanguageContractTest extends LanguageContractTest {
                 "ab!",
                 "fail",
                 new ContractSamples.Execution(
-                        "read", List.of("a", "b"), List.of("out:read", "a", "b")),
+                        "ask ask", List.of("a", "b"), List.of("out:ask ask", "a", "b")),
                 "sleep");
     }
 }

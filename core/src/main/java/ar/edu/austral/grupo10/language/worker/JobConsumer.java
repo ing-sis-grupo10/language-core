@@ -4,9 +4,11 @@ import ar.edu.austral.grupo10.language.rules.InvalidRulesException;
 import ar.edu.austral.grupo10.language.service.ExecutionLimiter;
 import ar.edu.austral.grupo10.language.service.InvalidCodeException;
 import ar.edu.austral.grupo10.language.service.InvalidRequestException;
+import ar.edu.austral.grupo10.language.web.RequestIdFilter;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -48,7 +50,18 @@ class JobConsumer<J extends Job> {
 
     /** Procesa el próximo pedido, si hay. Solo lanza excepciones si falla Redis. */
     void processNext() {
-        queue.next().ifPresent(this::handle);
+        queue.next().ifPresent(this::handleIdentified);
+    }
+
+    // Los logs y el resultado llevan el mismo identificador que el pedido.
+    private void handleIdentified(JobQueue.Delivery delivery) {
+        if (delivery.requestId() == null) {
+            handle(delivery);
+            return;
+        }
+        try (var ignored = MDC.putCloseable(RequestIdFilter.MDC_KEY, delivery.requestId())) {
+            handle(delivery);
+        }
     }
 
     private void handle(JobQueue.Delivery delivery) {
@@ -63,6 +76,7 @@ class JobConsumer<J extends Job> {
                         result -> {
                             publisher.publish(handler.operation() + "-results", result);
                             queue.complete(delivery);
+                            LOG.info("Trabajo de {} terminado", queue.name());
                         });
     }
 

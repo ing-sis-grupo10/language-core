@@ -39,6 +39,7 @@ public class ExecutionLimiter implements AutoCloseable {
         } catch (ExecutionException e) {
             throw new IllegalStateException("Falló la ejecución en el engine", e.getCause());
         } catch (InterruptedException e) {
+            future.cancel(true);
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Se interrumpió la ejecución", e);
         }

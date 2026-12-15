@@ -1,6 +1,6 @@
 package ar.edu.austral.grupo10.language.testapp;
 
-import ar.edu.austral.grupo10.language.engine.ExecutionResult;
+import ar.edu.austral.grupo10.language.engine.Console;
 import ar.edu.austral.grupo10.language.engine.LanguageEngine;
 import ar.edu.austral.grupo10.language.engine.LanguageInfo;
 import ar.edu.austral.grupo10.language.engine.Problem;
@@ -8,6 +8,7 @@ import ar.edu.austral.grupo10.language.engine.RuleDefinition;
 import ar.edu.austral.grupo10.language.engine.Rules;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Un lenguaje de mentira para probar language-core sin depender de ningún lenguaje real.
@@ -17,7 +18,8 @@ import java.util.List;
  *   <li>Lint: "no_print" marca cada "print"; "max_length" marca el código más largo que su valor.
  *   <li>Formato: indenta con "indent" espacios.
  *   <li>Ejecución: "sleep" no termina a tiempo, "crash" rompe el engine, "fail" es un error de
- *       ejecución; cualquier otro código devuelve "out:código" seguido de los inputs.
+ *       ejecución; cualquier otro código imprime "out:código", y por cada "ask" pide un input y lo
+ *       imprime.
  * </ul>
  */
 public class FakeEngine implements LanguageEngine {
@@ -80,21 +82,24 @@ public class FakeEngine implements LanguageEngine {
     }
 
     @Override
-    public ExecutionResult execute(String content, String version, List<String> inputs) {
+    public Optional<String> run(String content, String version, Console console) {
         switch (content) {
             case "sleep" -> sleep();
             case "crash" -> throw new IllegalStateException("El engine se rompió");
             case "fail" -> {
-                return ExecutionResult.failure(List.of("antes"), "Falló la ejecución");
+                console.print("antes");
+                return Optional.of("Falló la ejecución");
             }
             default -> {
-                // sigue abajo
+                console.print("out:" + content);
+                for (String word : content.split(" ")) {
+                    if (word.equals("ask")) {
+                        console.print(console.read("nombre"));
+                    }
+                }
             }
         }
-        List<String> outputs = new ArrayList<>();
-        outputs.add("out:" + content);
-        outputs.addAll(inputs);
-        return ExecutionResult.success(outputs);
+        return Optional.empty();
     }
 
     private static void sleep() {

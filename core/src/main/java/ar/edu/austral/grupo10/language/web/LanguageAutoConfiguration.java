@@ -34,6 +34,11 @@ public class LanguageAutoConfiguration {
     }
 
     @Bean
+    public RequestIdFilter languageRequestIdFilter() {
+        return new RequestIdFilter();
+    }
+
+    @Bean
     public LanguageExceptionHandler languageExceptionHandler() {
         return new LanguageExceptionHandler();
     }
