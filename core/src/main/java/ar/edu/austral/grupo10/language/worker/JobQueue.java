@@ -27,6 +27,9 @@ class JobQueue {
     /** Campo de cada mensaje que lleva el JSON. */
     static final String PAYLOAD = "payload";
 
+    /** Campo opcional con el identificador del trabajo, para seguirlo en los logs. */
+    static final String REQUEST_ID = "requestId";
+
     private static final String GROUP = "workers";
 
     /** Cuánto espera {@link #next()} un mensaje nuevo. */
@@ -49,9 +52,10 @@ class JobQueue {
     /**
      * Un mensaje entregado a este worker.
      *
+     * @param requestId {@code null} si el mensaje no lo trae
      * @param attempt número de entrega, desde 1
      */
-    record Delivery(RecordId id, String payload, long attempt) {}
+    record Delivery(RecordId id, String payload, String requestId, long attempt) {}
 
     String name() {
         return stream;
@@ -112,6 +116,7 @@ class JobQueue {
 
     private static Delivery delivery(MapRecord<String, String, String> record, long attempt) {
         Map<String, String> fields = record.getValue();
-        return new Delivery(record.getId(), fields.getOrDefault(PAYLOAD, ""), attempt);
+        return new Delivery(
+                record.getId(), fields.getOrDefault(PAYLOAD, ""), fields.get(REQUEST_ID), attempt);
     }
 }

@@ -35,10 +35,10 @@ repositories {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-    implementation 'ar.edu.austral.grupo10.language:language-core:1.1.0'
+    implementation 'ar.edu.austral.grupo10.language:language-core:2.0.0'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-    testImplementation 'ar.edu.austral.grupo10.language:language-tck:1.1.0'
+    testImplementation 'ar.edu.austral.grupo10.language:language-tck:2.0.0'
 }
 ```
 
@@ -49,8 +49,9 @@ versiones.
 
 ```java
 public class MyLanguageEngine implements LanguageEngine {
-    // info(), lintRules(version), formatRules(version), validate, lint, format, execute
-    // test() es opcional: por defecto ejecuta y compara las salidas exactas
+    // info(), lintRules(version), formatRules(version), validate, lint, format, run
+    // run() imprime y pide inputs por una Console; execute() y test() ya están hechos sobre run()
+    // test() se puede redefinir: por defecto compara las salidas exactas
 }
 ```
 
@@ -88,10 +89,32 @@ class MyLanguageContractTest extends LanguageContractTest {
 ```yaml
 language:
   execution-timeout: 5s   # tiempo máximo de /execute y /test
+  live-timeout: 5m        # tiempo máximo de una ejecución en vivo, contando la espera al usuario
   worker:
     enabled: true         # false apaga los workers
     retry-after: 30s      # cuándo se retoma un pedido que nadie confirmó (más del doble de execution-timeout)
 ```
+
+## Ejecución en vivo (WebSocket)
+
+Para activarla, el servicio agrega `spring-boot-starter-websocket`. Cada conexión a `/run` es una ejecución, y
+los mensajes son JSON con un campo `type`:
+
+| Quién | Mensaje | Cuándo |
+|---|---|---|
+| Cliente | `{ type: "start", content, version }` | El primero: ejecuta el código |
+| Cliente | `{ type: "start", content, version, inputs, expectedOutputs }` | El primero: corre un test |
+| Servicio | `{ type: "output", text }` | En el momento en que se imprime |
+| Servicio | `{ type: "input", text }` | El código necesita un input; `text` es el mensaje de `readInput` |
+| Cliente | `{ type: "input", value }` | La respuesta |
+| Servicio | `{ type: "end", error, passed }` | Al terminar; después cierra la conexión. `passed` solo en un test |
+
+Si el cliente se desconecta o pasa `live-timeout`, la ejecución se corta.
+
+## Seguir un pedido en los logs
+
+Cada pedido lleva un identificador, `requestId`, que aparece en todos sus logs. Por HTTP y WebSocket viaja en el
+header `X-Request-Id`; por la cola, en un campo `requestId` del mensaje, y el resultado sale con el mismo.
 
 ## Trabajos por cola (Redis Streams)
 
@@ -106,7 +129,7 @@ Sin esa dependencia, el servicio solo responde por HTTP.
 | `test-requests.<lenguaje>` | `test-results` |
 | | `language-versions`, al arrancar (#17) |
 
-Cada mensaje tiene un solo campo, `payload`, con el JSON del contrato.
+Cada mensaje lleva el JSON del contrato en el campo `payload`.
 
 - **Cada pedido lo hace un solo worker.** Todas las réplicas leen con el mismo *consumer group*, así que para
   ir más rápido alcanza con sumar réplicas.

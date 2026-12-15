@@ -87,6 +87,15 @@ class WorkerTest {
     }
 
     @Test
+    void theResultKeepsTheIdOfTheRequest() throws Exception {
+        streams.publish(LINT, lintJob(1), "abc-123");
+
+        streams.await("lint-results", 1);
+
+        assertEquals("abc-123", streams.requestId("lint-results"));
+    }
+
+    @Test
     void announcesItsVersionOnStart() throws Exception {
         String announcement = streams.await("language-versions", 1).getFirst();
         JSONAssert.assertEquals(

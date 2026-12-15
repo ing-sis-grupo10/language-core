@@ -7,7 +7,7 @@
     "testId": "t1",
     "passed": true,
     "outputs": [
-      "out:x",
+      "out:ask",
       "a"
     ],
     "error": null
